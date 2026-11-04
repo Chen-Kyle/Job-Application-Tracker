@@ -20,28 +20,6 @@ test("real confirmations and interviews survive recommendation footers", () => {
     assert.equal(context.EmailMatcher.analyze(message(text), [job]).status, status);
   }
 });
-test("career portal account emails reach review for a saved employer without changing status", () => {
-  const welcome = {
-    subject: "Welcome to the Example Career Portal!",
-    snippet: "We're glad you created a profile. Be sure to create a Job Alert so you don't miss openings. Thanks for creating a profile with us!",
-    from: "Example Talent <talent@mail.example.com>",
-    receivedAt: "2026-10-07T00:00:00Z",
-  };
-  const result = context.EmailMatcher.analyze(welcome, [job]);
-  assert.equal(result.status, null);
-  assert.equal(result.requiresReview, true);
-  assert.equal(result.needsSelection, true);
-  assert.deepEqual([...result.candidateIds], ["example"]);
-  assert.equal(context.EmailMatcher.match(welcome, [job]), null);
-  assert.equal(context.EmailMatcher.pendingSuggestions([{ ...welcome, review: "pending" }]).length, 1);
-  for (const text of ["Thank you for creating an account.", "Your candidate profile has been created.", "Welcome to the Example careers site."])
-    assert.ok(context.EmailMatcher.analyze({ ...welcome, subject: "Hello from Example", snippet: text }, [job]), text);
-  assert.equal(context.EmailMatcher.analyze(welcome, [{ ...job, company: "Other Employer" }]), null);
-});
-test("portal wording does not rescue job alerts or career marketing", () => {
-  for (const text of ["Job alert: new openings at Example", "Welcome to Example. Recommended jobs for you", "Welcome to the Example career portal. Join our talent community"])
-    assert.equal(context.EmailMatcher.analyze({ ...message(text), subject: "Hello from Example" }, [job]), null, text);
-});
 test("ordinary recruiter activity remains eligible", () => {
   assert.ok(context.EmailMatcher.analyze(message("An update on your application at Example."), [job]));
 });

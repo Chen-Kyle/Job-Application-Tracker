@@ -18,6 +18,8 @@ Newest entries first. Details are in `CHANGES_TECHNICAL.md`; future ideas remain
 
 ## 2026-11-04
 
+- Undid the career portal email change. Those emails are no longer shown for review, as before.
+
 - Career portal welcome and account-created emails from a saved employer now appear for review. They never change an application's status.
 
 ## 2026-10-27

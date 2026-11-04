@@ -126,9 +126,6 @@ globalThis.EmailMatcher = (() => {
       return "";
     }
   }
-  // Employer portal sign-ups relate to the employer but do not confirm an application.
-  const portalAccount =
-    /\b(?:welcome to\b[^.!?\r\n]{0,60}\b(?:careers?|candidate|applicant|recruiting) (?:portal|site|account|profile)|(?:thanks|thank you) for creating (?:a|an|your) (?:(?:candidate|careers?|applicant) )?(?:profile|account)|your (?:candidate|careers?|applicant) (?:profile|account) (?:has been|was) created)\b/i;
   // Recommendation wording alone is not evidence of an application update.
   // Explicit confirmations still qualify when a footer also advertises jobs.
   function isRecommendation(message) {
@@ -139,8 +136,8 @@ globalThis.EmailMatcher = (() => {
     if (address === "noreply@tm.openai.com") return true;
     const content = `${message.subject || ""} ${message.bodyText || message.snippet || ""}`;
     const marketing = /\b(?:your next big career opportunity awaits|ready to take your career to the next level|find where you belong|explore (?:our )?career opportunities|join our talent community)\b/i.test(content);
-    const listing = /\b(?:jobs? (?:that match your profile|recommended for you|you may (?:like|be interested in))|recommended jobs?|job recommendations?|job alerts?|new jobs? (?:for you|matching|match(?:es)?)|(?:role|job|position)\b[^.!?\r\n]{0,200}\bmatches your preferences|based on your (?:profile|title and location))\b/i.test(content);
-    return (marketing || (listing && !portalAccount.test(content))) && !classify(content);
+    const recommendation = marketing || /\b(?:jobs? (?:that match your profile|recommended for you|you may (?:like|be interested in))|recommended jobs?|job recommendations?|job alerts?|new jobs? (?:for you|matching|match(?:es)?)|(?:role|job|position)\b[^.!?\r\n]{0,200}\bmatches your preferences|based on your (?:profile|title and location))\b/i.test(content);
+    return recommendation && !classify(content);
   }
   function analyzeStatus(message, jobs) {
     if (isRecommendation(message)) return null;
@@ -242,7 +239,6 @@ globalThis.EmailMatcher = (() => {
       companyNames(job).some((name) => includes(text, name)),
     );
     const context =
-      portalAccount.test(content) ||
       /\b(application|candidate|recruit(?:er|ing|ment)?|interview|assessment|position|role|hiring|offer|withdrawn)\b/i.test(
         content,
       );
