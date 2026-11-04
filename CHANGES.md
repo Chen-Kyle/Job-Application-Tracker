@@ -4,6 +4,7 @@ Newest entries first. Details are in `CHANGES_TECHNICAL.md`; future ideas remain
 
 ## Table of contents
 
+- [2026-11-04](#2026-11-04)
 - [2026-10-27](#2026-10-27)
 - [2026-10-23](#2026-10-23)
 - [2026-10-21](#2026-10-21)
@@ -14,6 +15,10 @@ Newest entries first. Details are in `CHANGES_TECHNICAL.md`; future ideas remain
 - [2026-10-07](#2026-10-07)
 - [2026-10-06](#2026-10-06)
 - [Progress through 2026-10-06](#progress-through-2026-10-06)
+
+## 2026-11-04
+
+- Career portal welcome and account-created emails from a saved employer now appear for review. They never change an application's status.
 
 ## 2026-10-27
 

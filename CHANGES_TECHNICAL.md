@@ -10,6 +10,15 @@ This is the detailed engineering record for assistant-made changes. See `CHANGES
 - Update the short log with a brief matching entry. Do not include tokens, private keys, personal email contents, or backup data.
 - Entries below are a retrospective baseline, not a commit-by-commit history. The initial work spans October 4–6; exact dates of earlier individual changes were not recorded.
 
+## 2026-11-04 — Review career portal account emails
+
+- Request: detect a missed employer career-portal welcome email.
+- Root cause: reproduced with the real matcher. Job-alert wording in the body marked it as a recommendation, and separately no job-context word appeared in its subject or body (only the sender name), so analyze returned null. It contains no application status wording.
+- `scripts/email/email-matcher.js`: add shared portalAccount wording (welcome to a career/candidate portal, thanks for creating a profile/account, candidate profile created). It exempts these emails from listing-style recommendation exclusion and counts as job context. Career-marketing exclusions still apply. These emails remain status-free, manual-review activity for saved employers; no Applied inference and no automatic approval.
+- `tests/email-recommendations.test.cjs`: fictional cases cover review without status, job-alert footers, wording variants, persisted pending filtering, unrelated employers, and continued exclusion of job alerts and marketing. No personal email contents recorded. Both logs and date navigation updated.
+- Validation: reproduced the miss before the fix and confirmed a review result after it; all 74 Node tests pass. No authenticated Gmail or browser test performed.
+- Limits: Gmail search finds these emails only through a saved job's company name, and matching requires that name to appear in the email, so a job saved under another name (such as a job board) is not found. Emails never create new jobs. The user must choose the application. Previously examined messages require a rescan after reloading the extension.
+
 ## 2026-10-27 — Resave updates an existing job's company
 
 - Request: remove the popup Edit company button; when Save job is clicked on an already-saved listing, apply the entered company to that original job.
