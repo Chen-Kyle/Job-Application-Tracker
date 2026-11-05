@@ -4,6 +4,7 @@ Newest entries first. Details are in `CHANGES_TECHNICAL.md`; future ideas remain
 
 ## Table of contents
 
+- [2026-11-05](#2026-11-05)
 - [2026-11-04](#2026-11-04)
 - [2026-10-27](#2026-10-27)
 - [2026-10-23](#2026-10-23)
@@ -15,6 +16,10 @@ Newest entries first. Details are in `CHANGES_TECHNICAL.md`; future ideas remain
 - [2026-10-07](#2026-10-07)
 - [2026-10-06](#2026-10-06)
 - [Progress through 2026-10-06](#progress-through-2026-10-06)
+
+## 2026-11-05
+
+- Rejection emails saying a team decided not to move forward are now recognized, and emails can match a saved job when the role differs only by season, year, a location in brackets, or intern/internship.
 
 ## 2026-11-04
 

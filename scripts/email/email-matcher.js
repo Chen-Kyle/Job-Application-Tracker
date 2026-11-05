@@ -55,11 +55,29 @@ globalThis.EmailMatcher = (() => {
         ].includes(name),
     );
   }
+  // Saved titles often differ from emails only by season, year, location note or
+  // intern/internship. The remaining words must stay together, and intern roles
+  // only match intern emails, so a different role at the employer does not qualify.
+  function roleMatches(text, jobRole) {
+    const internForm = (value) => value.replace(/\b(?:internships?|interns)\b/g, "intern");
+    const role = internForm(normalize(jobRole));
+    const emailText = internForm(text);
+    if (role.length >= 5 && includes(emailText, role)) return true;
+    const core = internForm(normalize(String(jobRole || "").replace(/\([^)]*\)/g, " ")))
+      .replace(/\b(?:20\d{2}|summer|fall|autumn|winter|spring|intern)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return (
+      core.split(" ").length >= 2 &&
+      includes(emailText, core) &&
+      (!includes(role, "intern") || includes(emailText, "intern"))
+    );
+  }
   function classify(text) {
     const patterns = [
       [
         "Rejected",
-        /\b(not (?:be )?(?:moving|proceeding) forward|will not be (?:moving|proceeding) forward|decided (?:not to proceed|to (?:move|proceed) (?:forward )?with other candidates)|not been selected|unable to offer you (?:the |a )?(?:position|employment|role)|application (?:was |has been )?(?:unsuccessful|rejected))\b/i,
+        /\b(not (?:be )?(?:moving|proceeding) forward|will not be (?:moving|proceeding) forward|(?<!\byou(?: have|['’]ve)? )(?:decided|chosen|elected) not to (?:proceed|advance|move (?:forward|ahead))|decided to (?:move|proceed) (?:forward )?with other candidates|not been selected|unable to offer you (?:the |a )?(?:position|employment|role)|application (?:was |has been )?(?:unsuccessful|rejected))\b/i,
       ],
       [
         "Withdrawn",
@@ -156,8 +174,7 @@ globalThis.EmailMatcher = (() => {
         const company = companyNames(job).some((name) =>
           includes(companyText, name),
         );
-        const role = normalize(job.role);
-        const roleMatch = role.length >= 5 && includes(text, role);
+        const roleMatch = roleMatches(text, job.role);
         const id = jobId(job);
         const idMatch = id && emailIds.includes(id);
         const wrongId = id && emailIds.length > 0 && !idMatch;
@@ -257,7 +274,7 @@ globalThis.EmailMatcher = (() => {
         : null;
     const strong = relevant.filter(
       (job) =>
-        includes(normalize(content), normalize(job.role)) ||
+        roleMatches(normalize(content), job.role) ||
         (job.url && content.includes(job.url)),
     );
     const job = strong.length === 1 ? strong[0] : null;

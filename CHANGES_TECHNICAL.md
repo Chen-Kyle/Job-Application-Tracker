@@ -10,6 +10,15 @@ This is the detailed engineering record for assistant-made changes. See `CHANGES
 - Update the short log with a brief matching entry. Do not include tokens, private keys, personal email contents, or backup data.
 - Entries below are a retrospective baseline, not a commit-by-commit history. The initial work spans October 4–6; exact dates of earlier individual changes were not recorded.
 
+## 2026-11-05 — Rejection wording and flexible role matching
+
+- Request: fix a rejection email that was not detected as rejected and was not tied to its job.
+- Root causes, reproduced with the real matcher: rejection rules covered decided not to proceed but not decided not to move forward; role matching required the saved title as an exact phrase, so intern/internship, season, year and word-order differences failed.
+- `scripts/email/email-matcher.js`: classify decided/chosen/elected not to proceed, advance or move forward/ahead as Rejected, excluding the applicant's own decision (you decided, you have decided, you've decided). New roleMatches helper treats intern forms alike and otherwise compares the title without bracketed text, years and seasons. The remaining core must be at least two adjacent words, and intern roles require intern wording in the email. Used by status matching and activity-only matching. Company evidence is still required, and several matching jobs still require selection.
+- `tests/email-recommendations.test.cjs`: fictional cases cover rejection variants, applicant-decision negatives, title variants, other roles at the employer, intern versus full-time wording and multiple matches. No personal email contents recorded. Both logs and date navigation updated.
+- Validation: reproduced both failures before the fix; the same email now gives Rejected with a unique job for five title forms, and an unrelated role still requires selection. All 75 Node tests pass, and diff whitespace checked. No authenticated Gmail or browser test performed; the user's saved title and company were not available.
+- Limits: titles with unbracketed extras such as a location after a comma still need selection. A non-intern title's core can match a more senior or differently leveled role at the same employer. The saved company must appear in the email, sender or job URL tenant. Automatic status changes require automatic mode; manual mode shows a review card. Previously examined messages require a rescan after reloading the extension.
+
 ## 2026-11-04 — Undo career portal email review
 
 - Request: undo the career portal email change, which the user said was a mistake.

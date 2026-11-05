@@ -20,6 +20,41 @@ test("real confirmations and interviews survive recommendation footers", () => {
     assert.equal(context.EmailMatcher.analyze(message(text), [job]).status, status);
   }
 });
+test("rejections saying the team decided not to move forward are classified", () => {
+  for (const text of ["Our team has decided not to move forward with your candidacy for the next round of interviews.", "We have chosen not to advance your application.", "We decided not to proceed."])
+    assert.equal(context.EmailMatcher.classify(text), "Rejected", text);
+  for (const text of ["If you have decided not to move forward, let us know.", "If you've decided not to proceed, reply here."])
+    assert.equal(context.EmailMatcher.classify(text), null, text);
+});
+test("saved role titles match emails despite season, year and internship wording", () => {
+  const update = {
+    subject: "Example Risk Modeling Internship - Update",
+    snippet: "Thank you for completing the assessment for our Risk Modeling Summer Internship. Our team has decided not to move forward with your candidacy.",
+    from: "Example Campus Recruiting <example@myworkday.com>",
+    receivedAt: "2026-10-07T00:00:00Z",
+  };
+  for (const role of ["Risk Modeling Summer Internship", "Risk Modeling Summer Intern", "Summer 2027 Risk Modeling Intern", "Risk Modeling Intern - Summer 2027", "2027 Summer Intern, Risk Modeling (New York)", "Risk Modeling"]) {
+    const saved = { ...job, role, status: "Applied" };
+    const result = context.EmailMatcher.analyze(update, [saved]);
+    assert.equal(result.status, "Rejected", role);
+    assert.equal(result.jobId, "example", role);
+    assert.equal(result.needsSelection, false, role);
+    assert.equal(result.requiresReview, false, role);
+  }
+});
+test("loose role matching keeps other roles at the employer out", () => {
+  const update = { ...message("Our team has decided not to move forward with your candidacy."), subject: "Example Data Analyst update" };
+  const fullTime = { ...update, subject: "Example Risk Modeling Analyst update" };
+  const internRole = { ...job, role: "Summer Risk Modeling Intern" };
+  for (const [email, saved] of [[update, { ...job, role: "Valuation Intern" }], [update, { ...job, role: "Intern" }], [update, { ...job, role: "Analyst Intern" }], [fullTime, internRole]]) {
+    const result = context.EmailMatcher.analyze(email, [saved]);
+    assert.equal(result.status, "Rejected", saved.role);
+    assert.equal(result.jobId, null, saved.role);
+    assert.equal(result.needsSelection, true, saved.role);
+  }
+  const both = context.EmailMatcher.analyze({ ...update, subject: "Example Risk Modeling Internship update" }, [{ ...internRole, id: "one" }, { ...internRole, id: "two", url: "https://example.com/two" }]);
+  assert.equal(both.needsSelection, true);
+});
 test("ordinary recruiter activity remains eligible", () => {
   assert.ok(context.EmailMatcher.analyze(message("An update on your application at Example."), [job]));
 });
