@@ -139,6 +139,8 @@ function render() {
   $("#pending-steps-sort").setAttribute("aria-pressed", String(pendingStepsFirst));
   $("#needs-action-count").textContent = jobs.filter(job => StepReminders.pending(job).length).length;
   $("#needs-action").setAttribute("aria-pressed", String(quickFilter === "needs-action"));
+  for (const card of document.querySelectorAll("[data-stat-status]"))
+    card.setAttribute("aria-pressed", String(!quickFilter && card.dataset.statStatus === $("#filter").value));
   for (const button of document.querySelectorAll("[data-quick-filter]")) button.setAttribute("aria-pressed", String(button.dataset.quickFilter === quickFilter));
   const term = $("#search").value.trim().toLowerCase();
   const status = $("#filter").value;
@@ -348,10 +350,19 @@ $("#pending-steps-sort").addEventListener("click", () => {
   pendingStepsFirst = !pendingStepsFirst;
   updateDashboardView();
 });
+// Overview cards toggle one filter at a time; clicking the active card clears it.
 $("#needs-action").addEventListener("click", () => {
   quickFilter = quickFilter === "needs-action" ? "" : "needs-action";
+  $("#filter").value = "";
   updateDashboardView();
 });
+for (const card of document.querySelectorAll("[data-stat-status]"))
+  card.addEventListener("click", () => {
+    const active = !quickFilter && $("#filter").value === card.dataset.statStatus;
+    quickFilter = "";
+    $("#filter").value = active ? "" : card.dataset.statStatus;
+    updateDashboardView();
+  });
 // Refresh relative deadline labels after midnight or returning to the dashboard.
 let reminderDay = new Date().toDateString();
 setInterval(() => {

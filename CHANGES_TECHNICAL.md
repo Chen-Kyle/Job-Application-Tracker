@@ -10,6 +10,15 @@ This is the detailed engineering record for assistant-made changes. See `CHANGES
 - Update the short log with a brief matching entry. Do not include tokens, private keys, personal email contents, or backup data.
 - Entries below are a retrospective baseline, not a commit-by-commit history. The initial work spans October 4–6; exact dates of earlier individual changes were not recorded.
 
+## 2026-11-09 — Clickable overview status cards
+
+- Request: make the Applied, Interviewing and other overview boxes filter like Needs action, with a second click undoing the filter.
+- `dashboard.html`: Applied, Interviewing and Offers are now aria-pressed toggle buttons with data-stat-status; Total saved remains a static count.
+- `scripts/dashboard/dashboard.js`: a card click sets the existing hidden status filter and clears any quick filter, or resets to All statuses when that card is already active. The pressed state follows the filter, so the status dropdown, sorting and saved dashboard preferences stay consistent. Needs action now also clears the status filter, so one overview card applies at a time.
+- `styles/dashboard.css`: shared stat-filter card styles (replacing the needs-action-only rules), pointer cursor, focus outline, and an accent border and inset ring for the active card, which also show on the Offers and dark-theme cards.
+- Validation: all 75 Node tests pass, including syntax and asset checks; diff whitespace checked. In headless Chrome on the sample dashboard (file URL, CDP clicks), Applied, Interviewing and Offers each filtered to their single job and synced the dropdown, a second click restored all 6, switching cards replaced the filter, and Needs action toggled 4 and then 6 rows. A screenshot showed the active Applied card. Not tested in the installed extension, a screen reader or the narrow layout.
+- Limits: Total saved is not clickable since it already counts all jobs. Choosing a status from the dropdown highlights the matching card; quick filters in the Filters menu clear card highlighting.
+
 ## 2026-11-05 — Rejection wording and flexible role matching
 
 - Request: fix a rejection email that was not detected as rejected and was not tied to its job.
