@@ -225,3 +225,10 @@ test("status override rejects invalid or automatic choices and requires a snapsh
     /Reload the dashboard/,
   );
 });
+test("message summaries flag Gmail Promotions for the matcher", () => {
+  const run = worker(fixture());
+  const raw = (labelIds) => JSON.stringify({ id: "m", internalDate: "0", labelIds, payload: { headers: [] } });
+  assert.equal(run(`summarize(${raw(["INBOX", "CATEGORY_PROMOTIONS"])}).promotional`), true);
+  assert.equal(run(`summarize(${raw(["INBOX", "CATEGORY_UPDATES"])}).promotional`), undefined);
+  assert.equal(run(`summarize(${raw(undefined)}).promotional`), undefined);
+});

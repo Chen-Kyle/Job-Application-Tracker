@@ -4,6 +4,7 @@ Newest entries first. Details are in `CHANGES_TECHNICAL.md`; future ideas remain
 
 ## Table of contents
 
+- [2026-12-01](#2026-12-01)
 - [2026-11-09](#2026-11-09)
 - [2026-11-05](#2026-11-05)
 - [2026-11-04](#2026-11-04)
@@ -17,6 +18,10 @@ Newest entries first. Details are in `CHANGES_TECHNICAL.md`; future ideas remain
 - [2026-10-07](#2026-10-07)
 - [2026-10-06](#2026-10-06)
 - [Progress through 2026-10-06](#progress-through-2026-10-06)
+
+## 2026-12-01
+
+- Shopping and marketing emails from companies you've saved jobs at (for example, a store's deals emails) no longer show up as email suggestions. Emails in Gmail's Promotions tab are ignored unless they clearly say something like you applied, were interviewed, or were rejected.
 
 ## 2026-11-09
 

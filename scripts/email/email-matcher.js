@@ -246,6 +246,8 @@ globalThis.EmailMatcher = (() => {
   function analyze(message, jobs) {
     if (isRecommendation(message)) return null;
     const content = `${message.subject} ${message.bodyText || message.snippet}`;
+    // Gmail's Promotions tab counts only when the email has explicit status wording.
+    if (message.promotional && !classify(content)) return null;
     const actions = EmailActions.suggest(content, message.receivedAt);
     const legacy = analyzeStatus(message, jobs);
     if (legacy)
@@ -255,8 +257,10 @@ globalThis.EmailMatcher = (() => {
     const relevant = jobs.filter((job) =>
       companyNames(job).some((name) => includes(text, name)),
     );
+    // Employer-only matches need wording about an application, not just words
+    // like role or offer that also appear in shopping and marketing emails.
     const context =
-      /\b(application|candidate|recruit(?:er|ing|ment)?|interview|assessment|position|role|hiring|offer|withdrawn)\b/i.test(
+      /\b(?:your (?:application|candidacy)|application (?:for|to|status|update)|candidate|candidacy|recruit(?:er|ers|ing|ment)|interview(?:s|ing)?|assessment|hiring (?:team|manager|process)|job offer|offer (?:of employment|letter)|withdrawn|(?:the|this|your) (?:[a-z0-9&,'’-]+ ){0,8}(?:position|role|internship|opening))\b/i.test(
         content,
       );
     if (!actions.length && (!relevant.length || !context)) return null;

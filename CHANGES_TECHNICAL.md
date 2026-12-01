@@ -10,6 +10,17 @@ This is the detailed engineering record for assistant-made changes. See `CHANGES
 - Update the short log with a brief matching entry. Do not include tokens, private keys, personal email contents, or backup data.
 - Entries below are a retrospective baseline, not a commit-by-commit history. The initial work spans October 4–6; exact dates of earlier individual changes were not recorded.
 
+## 2026-12-01 — Ignore promotional mail from saved employers
+
+- Request: stop a retailer's repeated promotional emails from appearing as suggestions. The user approved steps 1–3 of the proposed plan and declined automatic removal of existing cards (step 4).
+- Root cause, reproduced with the real modules: the saved employer name appeared in the sender, so the employer-only activity path ran. The email's text/plain part contained HTML layout, which was used as-is, so markup such as role="presentation" satisfied the one-word job-context check. Words such as offer also passed in ordinary deal text.
+- `scripts/email/gmail-message.js`: plain-text parts that start with HTML or contain at least five common layout tags go through the existing htmlText stripper. Ordinary plain text, including angle-bracketed addresses, is unchanged.
+- `scripts/email/email-matcher.js`: employer-only matches with no status wording now need application wording: your application/candidacy, application for/to/status/update, candidate, recruiter/recruiting/recruitment, interview, assessment, hiring team/manager/process, job offer, offer of employment/letter, withdrawn, or the/this/your … position/role/internship/opening. Status classification and next-step detection are unchanged. Messages flagged promotional are skipped unless status wording is present.
+- `scripts/background/background.js`: summarize sets promotional when Gmail labels include CATEGORY_PROMOTIONS (present in the existing metadata response). The flag is stored with new suggestions. Gmail search is unchanged.
+- Tests: new `tests/promotional-email.test.cjs` (fictional HTML-in-plain-text body, ordinary plain text, shopping wording, genuine employer wording, Promotions with and without status wording). `tests/email-rescan.test.cjs` checks the worker's label flag. No personal email contents recorded. Both logs and date navigation updated.
+- Validation: reproduced the false match before the fix; afterwards the same message (plain-text HTML, real HTML part and "offer" wording) returns no suggestion. All 80 Node tests pass, and diff whitespace checked. No authenticated Gmail or browser test performed.
+- Limits: cards already in the review list remain until dismissed. Recruiter notes with none of the listed wording no longer create cards on their own but can be attached through manual email search. Employers whose recruiting mail Gmail files under Promotions are found only when it contains status wording. Reload the extension to apply.
+
 ## 2026-11-09 — Clickable overview status cards
 
 - Request: make the Applied, Interviewing and other overview boxes filter like Needs action, with a second click undoing the filter.

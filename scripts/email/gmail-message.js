@@ -50,10 +50,20 @@ globalThis.GmailMessage = (() => {
       .replace(/\s+/g, " ")
       .trim();
   }
+  function looksLikeHtml(text) {
+    return (
+      /^\s*<(?:!--|!doctype|html|head|body|table|div|meta)\b/i.test(text) ||
+      (text.match(/<\/?(?:table|tr|td|div|span|p|br|img|a)\b[^>]*>/gi) || []).length >= 5
+    );
+  }
   function bodyText(payload) {
     function visit(part) {
       if (!part || part.filename) return "";
-      if (part.mimeType === "text/plain") return decode(part.body?.data);
+      if (part.mimeType === "text/plain") {
+        // Some senders put their HTML layout in the plain-text part; read only its words.
+        const text = decode(part.body?.data);
+        return looksLikeHtml(text) ? htmlText(text) : text;
+      }
       if (part.mimeType === "text/html")
         return htmlText(decode(part.body?.data));
       const parts = part.parts || [];

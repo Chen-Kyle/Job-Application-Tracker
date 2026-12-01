@@ -115,6 +115,7 @@ function summarize(raw) {
     from: header("From").slice(0, 300),
     snippet: (raw.snippet || "").slice(0, 1000),
     receivedAt: new Date(Number(raw.internalDate)).toISOString(),
+    ...(raw.labelIds?.includes("CATEGORY_PROMOTIONS") ? { promotional: true } : {}),
   };
 }
 async function ensureAlarm() {
